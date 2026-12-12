@@ -65,8 +65,8 @@ COPY desktop/scripts ./desktop/scripts
 RUN pnpm install --prod --frozen-lockfile
 
 # Download Playwright Chromium at build time so the container needs no network
-# at runtime. Headless shell is skipped: the app launches the full Chromium
-# via channel: 'chromium' (real Chrome behaviour for the scraped sites).
+# at runtime. Headless shell is skipped: its TLS/JA3 fingerprint is rejected by
+# some sites (x.com → Cloudflare 403); the full engine in new-headless passes.
 RUN pnpm --filter @vault-flow/server exec playwright install --with-deps chromium --no-shell
 
 # Copy built application

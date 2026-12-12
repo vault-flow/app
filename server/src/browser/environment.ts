@@ -6,7 +6,7 @@ import { events } from '../events';
 
 /**
  * Environment component (Playwright Chromium) detection and on-demand download
- * for the desktop app. Docker images download Chromium at build time, so this
+ * for the desktop app. Docker images download the browser at build time, so this
  * service reports ready there and the web overlay never appears.
  *
  * The download goes through Playwright's own CLI (`cli.js install chromium

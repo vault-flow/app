@@ -43,11 +43,17 @@ async function ensureBrowser(): Promise<Browser> {
 	launchPromise = (async () => {
 		const instance = await chromium.launch({
 			headless: true,
-			// Playwright's bundled full Chromium (new headless). The headless-shell
-			// distribution is intentionally not installed (see Dockerfile / desktop
-			// environment download): sites behave better against real Chrome.
+			// Full Chromium in new-headless mode (headless:new), NOT the standalone
+			// chrome-headless-shell binary: the shell's TLS/JA3 fingerprint is
+			// rejected by Cloudflare in front of x.com (403 on the first HTML
+			// response), while the full engine passes — verified 2026-12.
 			channel: 'chromium',
-			args: ['--no-sandbox', '--disable-setuid-sandbox'],
+			ignoreDefaultArgs: ['--enable-automation'],
+			args: [
+				'--no-sandbox',
+				'--disable-setuid-sandbox',
+				'--disable-blink-features=AutomationControlled',
+			],
 		});
 		instance.on('disconnected', () => {
 			// All contexts die with the browser; drop them so they get recreated.
@@ -155,4 +161,9 @@ async function shutdownBrowser(): Promise<void> {
 	}
 }
 
-export { getBrowserContext, saveAll as saveBrowserStates, removeBrowserContext, shutdownBrowser };
+/** Live browser handle for metrics sampling; `null` when not launched. */
+function getBrowserInstance(): Browser | null {
+	return browser && browser.isConnected() ? browser : null;
+}
+
+export { getBrowserContext, saveAll as saveBrowserStates, removeBrowserContext, shutdownBrowser, getBrowserInstance };

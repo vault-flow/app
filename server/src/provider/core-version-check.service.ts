@@ -1,11 +1,11 @@
 import { getAppVersion } from '../version';
 
 const TAG_URLS = [
-  'https://gh-proxy.org/https://api.github.com/repos/TanMusong/vault-flow/tags?per_page=1',
-  'https://v4.gh-proxy.org/https://api.github.com/repos/TanMusong/vault-flow/tags?per_page=1',
-  'https://v6.gh-proxy.org/https://api.github.com/repos/TanMusong/vault-flow/tags?per_page=1',
-  'https://cdn.gh-proxy.org/https://api.github.com/repos/TanMusong/vault-flow/tags?per_page=1',
-  'https://api.github.com/repos/TanMusong/vault-flow/tags?per_page=1',
+  'https://gh-proxy.org/https://api.github.com/repos/vault-flow/app/tags?per_page=1',
+  'https://v4.gh-proxy.org/https://api.github.com/repos/vault-flow/app/tags?per_page=1',
+  'https://v6.gh-proxy.org/https://api.github.com/repos/vault-flow/app/tags?per_page=1',
+  'https://cdn.gh-proxy.org/https://api.github.com/repos/vault-flow/app/tags?per_page=1',
+  'https://api.github.com/repos/vault-flow/app/tags?per_page=1',
 ];
 
 function compareSemver(a: string, b: string): number {

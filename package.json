@@ -19,14 +19,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+[https://github.com/TanMusong/vault-flow.git](https://github.com/TanMusong/vault-flow.git)"
+    "url": "git+https://github.com/vault-flow/app.git"
   },
   "author": "TanMusong",
   "license": "MIT",
   "bugs": {
-    "url": "[https://github.com/TanMusong/vault-flow/issues](https://github.com/TanMusong/vault-flow/issues)"
+    "url": "https://github.com/vault-flow/app/issues"
   },
-  "homepage": "[https://github.com/TanMusong/vault-flow#readme](https://github.com/TanMusong/vault-flow#readme)",
+  "homepage": "https://github.com/vault-flow/app#readme",
   "devDependencies": {
     "concurrently": "^10.0.4"
   }

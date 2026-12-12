@@ -17,7 +17,7 @@
       "en-US": "Douyin"
     },
     "icon": "douyin.webp",
-    "version": "https://github.com/TanMusong/vault-flow-provider-douyin-favorite/releases/latest/download/version.json"
+    "version": "https://github.com/vault-flow/provider-douyin-favorite/releases/latest/download/version.json"
   },
   {
     "id": "x-bookmarks",
@@ -37,7 +37,7 @@
       "en-US": "X"
     },
     "icon": "x.webp",
-    "version": "https://github.com/TanMusong/vault-flow-provider-x-bookmarks/releases/latest/download/version.json"
+    "version": "https://github.com/vault-flow/provider-x-bookmarks/releases/latest/download/version.json"
   },
   {
     "id": "instagram-saved",
@@ -57,7 +57,7 @@
       "en-US": "Instagram"
     },
     "icon": "instagram.webp",
-    "version": "https://github.com/TanMusong/vault-flow-provider-instagram-saved/releases/latest/download/version.json"
+    "version": "https://github.com/vault-flow/provider-instagram-saved/releases/latest/download/version.json"
   },
   {
     "id": "bluesky-saved",
@@ -77,6 +77,6 @@
       "en-US": "Bluesky"
     },
     "icon": "bluesky.webp",
-    "version": "https://github.com/TanMusong/vault-flow-provider-bluesky-saved/releases/latest/download/version.json"
+    "version": "https://github.com/vault-flow/provider-bluesky-saved/releases/latest/download/version.json"
   }
 ]

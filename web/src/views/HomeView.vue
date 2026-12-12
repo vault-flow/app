@@ -4,28 +4,28 @@
       <div class="stat-card">
         <div class="stat-card-info">
           <div class="stat-card-title" v-t="'stat.tasks'"></div>
-          <div class="stat-card-value">{{ statsLoading ? '--' : stats.enabled + ' / ' + stats.total }}</div>
+          <div class="stat-card-value">{{ statsLoading ? '--' : dash(stats?.enabled) + ' / ' + dash(stats?.total) }}</div>
         </div>
         <div class="stat-card-icon gray"><i class="fa-solid fa-layer-group"></i></div>
       </div>
       <div class="stat-card">
         <div class="stat-card-info">
           <div class="stat-card-title" v-t="'stat.running'"></div>
-          <div class="stat-card-value">{{ statsLoading ? '--' : stats.running }}</div>
+          <div class="stat-card-value">{{ statsLoading ? '--' : dash(stats?.running) }}</div>
         </div>
         <div class="stat-card-icon blue"><i class="fa-solid fa-bolt"></i></div>
       </div>
       <div class="stat-card">
         <div class="stat-card-info">
           <div class="stat-card-title" v-t="'stat.completed'"></div>
-          <div class="stat-card-value">{{ statsLoading ? '--' : stats.completed }}</div>
+          <div class="stat-card-value">{{ statsLoading ? '--' : dash(stats?.completed) }}</div>
         </div>
         <div class="stat-card-icon green"><i class="fa-solid fa-check"></i></div>
       </div>
       <div class="stat-card">
         <div class="stat-card-info">
           <div class="stat-card-title" v-t="'stat.total_downloaded'"></div>
-          <div class="stat-card-value">{{ statsLoading ? '--' : stats.totalSize }}</div>
+          <div class="stat-card-value">{{ statsLoading ? '--' : dash(stats?.totalSize) }}</div>
         </div>
         <div class="stat-card-icon purple"><i class="fa-solid fa-hard-drive"></i></div>
       </div>
@@ -55,8 +55,8 @@
             <i :class="downloadIcon(d)"></i>
           </div>
           <div class="dl-info">
-            <MarqueeLine class="dl-name" :text="d.author || d.taskName" :speed="32" />
-            <MarqueeLine class="dl-meta" :text="d.desc || 'No description'" :speed="32" />
+            <MarqueeLine class="dl-name" :text="dash(d.author || d.taskName)" :speed="32" />
+            <MarqueeLine class="dl-meta" :text="dash(d.desc)" :speed="32" />
           </div>
           <div class="dl-status">
             <div class="dl-status-top"><span class="dl-resource">{{ resourceText(d) }}</span> <div :class="d.state === 1 ? 'dl-success' : 'dl-fail'">{{ d.state === 1 ? t('status.completed') : t('status.failed') }}</div></div>
@@ -79,18 +79,18 @@ import MarqueeLine from '../components/MarqueeLine.vue';
 import TaskRow from '../components/TaskRow.vue';
 import DownloadDetailOverlay from '../components/DownloadDetailOverlay.vue';
 import { useEventStream } from '../composables/useEventStream';
-import { applyApiProgress, applyProgressEvent } from '../composables/taskDisplay';
+import { applyApiProgress, applyProgressEvent, dash } from '../composables/taskDisplay';
 
 const router = useRouter();
 
-interface Stat { total: number; enabled: number; running: number; completed: number; totalSize: string }
+interface Stat { total?: number; enabled?: number; running?: number; completed?: number; totalSize?: string }
 interface Task { id: string; name: string; site: string; paused: boolean; next_run: string; last_state: number; run_state: number; interval: number; downloadCount: number; _progress?: string; _nextRun?: number; progress?: { processed: number; total: number } | null }
 interface Download { id: string; taskId: string; taskName: string; taskSite: string; author: string; desc: string; state: number; files: { type: string; fileSize: number }[]; created_at: string }
 
 const statsLoading = ref(true);
 const tasksLoading = ref(true);
 const downloadsLoading = ref(true);
-const stats = ref<Stat>({ total: 0, enabled: 0, running: 0, completed: 0, totalSize: '0 B' });
+const stats = ref<Stat | null>(null);
 const tasks = ref<Task[]>([]);
 const downloads = ref<Download[]>([]);
 const selectedDownload = ref<any>(null);
@@ -151,16 +151,37 @@ async function refresh() {
       fetch('/api/downloads?limit=8'),
       fetch('/api/providers'),
     ]);
-    stats.value = await statsRes.json();
-    tasks.value = await tasksRes.json();
-    // Run progress is server-authoritative — restores the bar after a page
-    // refresh instead of waiting for the next SSE progress event.
-    applyApiProgress(tasks.value);
-    downloads.value = (await dlRes.json()).items;
-    const providers = await providersRes.json();
-    const map: Record<string, string | Record<string, string>> = {};
-    for (const p of providers) { map[p.id] = p.site; }
-    siteNames.value = map;
+    // 503/初始化中的错误体会被解析成 { message }，直接赋值会让模板渲染出
+    // "undefined"；非 2xx 一律丢弃，统计卡片显示 `-`。
+    if (statsRes.ok) {
+      const data = await statsRes.json();
+      stats.value = (data && typeof data === 'object' && !Array.isArray(data)) ? data : null;
+    } else {
+      stats.value = null;
+    }
+    if (tasksRes.ok) {
+      const data = await tasksRes.json();
+      tasks.value = Array.isArray(data) ? data : [];
+      // Run progress is server-authoritative — restores the bar after a page
+      // refresh instead of waiting for the next SSE progress event.
+      applyApiProgress(tasks.value);
+    } else {
+      tasks.value = [];
+    }
+    if (dlRes.ok) {
+      const data = await dlRes.json();
+      downloads.value = Array.isArray(data?.items) ? data.items : [];
+    } else {
+      downloads.value = [];
+    }
+    if (providersRes.ok) {
+      const providers = await providersRes.json();
+      const map: Record<string, string | Record<string, string>> = {};
+      if (Array.isArray(providers)) {
+        for (const p of providers) { map[p.id] = p.site; }
+      }
+      siteNames.value = map;
+    }
   } catch (e) {}
   statsLoading.value = false;
   tasksLoading.value = false;

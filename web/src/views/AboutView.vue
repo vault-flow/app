@@ -38,6 +38,7 @@ const hasUpdate = computed(() => !!latestVersion.value);
 onMounted(async () => {
   try {
     const res = await fetch('/api/meta');
+    if (!res.ok) return;
     const data = await res.json();
     if (data.update?.local) version.value = data.update.local;
     if (data.update?.hasUpdate && data.update?.latest) latestVersion.value = data.update.latest;

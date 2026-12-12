@@ -21,12 +21,12 @@
           </div>
           <div class="detail-stat-item">
             <div class="detail-stat-label" v-t="'detail.works_label'"></div>
-            <div class="detail-stat-value">{{ task.downloadCount }}</div>
+            <div class="detail-stat-value">{{ dash(task.downloadCount) }}</div>
             <i class="detail-stat-icon fa-solid fa-download" style="color:#555"></i>
           </div>
           <div class="detail-stat-item">
             <div class="detail-stat-label" v-t="'detail.size_label'"></div>
-            <div class="detail-stat-value">{{ formatSize(task.totalSize) }}</div>
+            <div class="detail-stat-value">{{ task.totalSize == null ? '-' : formatSize(task.totalSize) }}</div>
             <i class="detail-stat-icon fa-solid fa-hard-drive" style="color:#555"></i>
           </div>
         </div>
@@ -61,7 +61,7 @@
 import { computed } from 'vue';
 import { t, localizedName } from '../../locales/index';
 import { useNow } from '../../composables/useNow';
-import { formatSize, formatInterval, taskCountdownText } from '../../composables/taskDisplay';
+import { formatSize, formatInterval, taskCountdownText, dash } from '../../composables/taskDisplay';
 import DownloadRow from '../../components/DownloadRow.vue';
 
 const props = defineProps<{

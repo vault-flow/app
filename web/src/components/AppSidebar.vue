@@ -36,15 +36,15 @@
       <div class="sidebar-info-divider"></div>
       <div class="sidebar-info-stats">
         <div class="sidebar-info-stat">
-          <div class="sidebar-info-stat-value">{{ sidebarStats.taskRunsSuccess }}</div>
+          <div class="sidebar-info-stat-value">{{ dash(sidebarStats.taskRunsSuccess) }}</div>
           <div class="sidebar-info-stat-label" v-t="'sidebar.tasks_ok'"></div>
         </div>
         <div class="sidebar-info-stat">
-          <div class="sidebar-info-stat-value">{{ sidebarStats.taskRunsFailed }}</div>
+          <div class="sidebar-info-stat-value">{{ dash(sidebarStats.taskRunsFailed) }}</div>
           <div class="sidebar-info-stat-label" v-t="'sidebar.tasks_fail'"></div>
         </div>
         <div class="sidebar-info-stat">
-          <div class="sidebar-info-stat-value">{{ sidebarStats.totalDownloadsSuccess }}</div>
+          <div class="sidebar-info-stat-value">{{ dash(sidebarStats.totalDownloadsSuccess) }}</div>
           <div class="sidebar-info-stat-label" v-t="'sidebar.downloads'"></div>
         </div>
       </div>
@@ -69,6 +69,7 @@ import { useRoute } from 'vue-router';
 import { t, setLocale, getLocale } from '../locales/index';
 import { useNow } from '../composables/useNow';
 import { useEventStream } from '../composables/useEventStream';
+import { dash } from '../composables/taskDisplay';
 
 defineProps<{
   providerHasUpdate: boolean;
@@ -96,7 +97,9 @@ const serverStartTime = ref(Date.now());
 async function fetchSidebarStats() {
   try {
     const res = await fetch('/api/stats?scope=sidebar');
+    if (!res.ok) return;
     const data = await res.json();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return;
     sidebarStats.value = data;
     if (data.serverStartTime) serverStartTime.value = data.serverStartTime;
   } catch {}

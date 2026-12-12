@@ -58,6 +58,15 @@ export function formatSize(bytes: number): string {
   return bytes + ' B';
 }
 
+/** Placeholder for fields the API did not return (failed request, 503, …). */
+export const DASH = '-';
+
+/** Render an optional field; `-` instead of the string "undefined". */
+export function dash(value: unknown): string {
+  if (value === null || value === undefined || value === '') return DASH;
+  return String(value);
+}
+
 /**
  * Seed `_progress` (the display string) from the API's server-authoritative
  * `progress` field after a fetch — restores bars after a page refresh.

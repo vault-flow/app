@@ -37,14 +37,23 @@ async function refresh() {
       fetch('/api/tasks'),
       fetch('/api/providers'),
     ]);
-    tasks.value = await tasksRes.json();
+    if (tasksRes.ok) {
+      const data = await tasksRes.json();
+      tasks.value = Array.isArray(data) ? data : [];
+    } else {
+      tasks.value = [];
+    }
     // Run progress is server-authoritative — restores the bar after a page
     // refresh instead of waiting for the next SSE progress event.
     applyApiProgress(tasks.value);
-    const providers = await providersRes.json();
-    const map: Record<string, string | Record<string, string>> = {};
-    for (const p of providers) { map[p.id] = p.site; }
-    siteNames.value = map;
+    if (providersRes.ok) {
+      const providers = await providersRes.json();
+      const map: Record<string, string | Record<string, string>> = {};
+      if (Array.isArray(providers)) {
+        for (const p of providers) { map[p.id] = p.site; }
+      }
+      siteNames.value = map;
+    }
   } catch (e) {}
   tasksLoading.value = false;
 }

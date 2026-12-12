@@ -23,6 +23,7 @@ import { providersRouter } from './api/providers.routes';
 import { previewRouter } from './api/preview.routes';
 import { verifyRouter } from './api/verify.routes';
 import { environmentRouter } from './api/environment.routes';
+import { metricsRouter } from './api/metrics.routes';
 
 export interface StartServerOptions {
 	/**
@@ -118,6 +119,7 @@ function buildApp(serveStatic: boolean, staticDir: string): Express {
 	app.use(previewRouter);
 	app.use(verifyRouter);
 	app.use(environmentRouter);
+	app.use(metricsRouter);
 
 	// Error handler last — ApiError → { message } with status; anything else 500.
 	app.use(errorMiddleware);

@@ -21,6 +21,10 @@
         <i class="fa-solid fa-database"></i>
         <span v-show="sidebarExpanded" class="sidebar-nav-text" v-t="'nav.providers'"></span>
       </router-link>
+      <router-link to="/info" class="sidebar-nav-item" :class="{ active: route.path === '/info' }">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span v-show="sidebarExpanded" v-t="'nav.info'"></span>
+      </router-link>
       <router-link to="/about" class="sidebar-nav-item" :class="{ active: route.path === '/about', 'has-update': coreHasUpdate }">
         <i class="fa-solid fa-circle-info"></i>
         <span v-show="sidebarExpanded" class="sidebar-nav-text" v-t="'nav.about'"></span>
